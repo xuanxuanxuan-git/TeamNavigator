@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you refer to Team Navigator, please cite the paper as below."
+type: software
+title: "Team Navigator: Interactive demo"
+abstract: >-
+  An online demo of the Team Navigator's worked example.
+authors:
+  - given-names: Yueqing
+    family-names: Xuan
+    email: yueqing.xuan@rmit.edu.au
+    affiliation: RMIT University
+  - given-names: Kacper
+    family-names: Sokol
+    email: kacper.sokol@usi.ch
+    affiliation: USI Lugano
+  - given-names: Danula
+    family-names: Hettiachchi
+    email: danula.hettiachchi@rmit.edu.au
+    affiliation: RMIT University
+license: MIT
+repository-code: "https://github.com/So-Cool/TeamNavigator"
+url: "https://so-cool.github.io/TeamNavigator/"
+preferred-citation:
+  type: article
+  title: "Team Navigator: An LLM-powered Facilitator for Group Deliberation in Multidisciplinary Team Meetings"
+  authors:
+    - given-names: Yueqing
+      family-names: Xuan
+      affiliation: RMIT University
+    - given-names: Kacper
+      family-names: Sokol
+      affiliation: USI Lugano
+    - given-names: Danula
+      family-names: Hettiachchi
+      affiliation: RMIT University
+  year: 2026
+  # journal: "Venue name"
+  # doi: "10.xxxx/xxxxx"

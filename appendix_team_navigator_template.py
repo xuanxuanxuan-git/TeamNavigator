@@ -600,6 +600,7 @@ def load_case(path: Path) -> dict[str, Any]:
 
 def save_checkpoint(path: Path, result: dict[str, Any]) -> None:
     """Atomically save progress after every completed model call."""
+    path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(result, indent=2), encoding="utf-8")

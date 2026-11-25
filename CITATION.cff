@@ -18,8 +18,8 @@ authors:
     email: danula.hettiachchi@rmit.edu.au
     affiliation: RMIT University
 license: MIT
-repository-code: "https://github.com/So-Cool/TeamNavigator"
-url: "https://so-cool.github.io/TeamNavigator/"
+repository-code: "https://github.com/xuanxuanxuan-git/TeamNavigator"
+url: "https://xuanxuanxuan-git.github.io/TeamNavigator/"
 preferred-citation:
   type: article
   title: "Team Navigator: An LLM-powered Facilitator for Group Deliberation in Multidisciplinary Team Meetings"

@@ -24,7 +24,7 @@ made them and highlights evidence that is still missing.
 The final decision remains with the clinical team.
 
 A [**live demo**][website] based on the worked example presented in the paper
-is available at <https://so-cool.github.io/TeamNavigator/>.
+is available at <https://xuanxuanxuan-git.github.io/TeamNavigator/>.
 It lets you step through a simulated MDT meeting on a synthetic early-stage
 breast cancer case, from the patient record and the AI-generated case brief,
 through the contributions of five LLM-simulated specialists,
@@ -149,4 +149,4 @@ Please cite the following paper when referring to Team Navigator:
 [arxiv-shield]: https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b.svg
 -->
 [website-shield]: https://img.shields.io/badge/website-Team%20Navigator-3a4fa0.svg
-[website]: https://so-cool.github.io/TeamNavigator/
+[website]: https://xuanxuanxuan-git.github.io/TeamNavigator/

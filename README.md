@@ -140,7 +140,7 @@ Please cite the following paper when referring to Team Navigator:
 ```
 <!--
   journal={arXiv Preprint},
-  pages={1--43},
+  pages={1--9},
   eprint={XXXX.XXXXX},
   archivePrefix={arXiv},
   doi={10.48550/arXiv.XXXX.XXXXX}

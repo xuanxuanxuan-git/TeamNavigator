@@ -1,0 +1,54 @@
+{
+  "case_id": "SYN-BREAST-001",
+  "synthetic_or_deidentified": true,
+  "referral_question": "Discuss the available management options and identify information needed before the human MDT decides.",
+  "demographics": {
+    "id": "DEM-01",
+    "text": "Woman in her mid-fifties.",
+    "source_ref": "Synthetic referral summary"
+  },
+  "presenting_problem": {
+    "id": "PRES-01",
+    "text": "A new painless lump has been found in the left breast.",
+    "source_ref": "Synthetic referral summary"
+  },
+  "history": [
+    {
+      "id": "H-01",
+      "text": "She is generally well; family cancer history has not yet been recorded.",
+      "source_ref": "Synthetic clinic note"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "text": "Examination records a mobile lump approximately 2 cm in size.",
+      "source_ref": "Synthetic clinic note"
+    }
+  ],
+  "investigations": [
+    {
+      "id": "I-01",
+      "text": "Mammography and ultrasound show a single 2 cm lesion with no suspicious axillary lymph nodes.",
+      "source_ref": "Synthetic imaging report"
+    },
+    {
+      "id": "I-02",
+      "text": "Core biopsy reports grade 2 invasive ductal carcinoma that is ER positive, PR positive, and HER2 negative.",
+      "source_ref": "Synthetic pathology report"
+    }
+  ],
+  "patient_preferences": [
+    {
+      "id": "P-01",
+      "text": "The patient wants to understand the differences between breast-conserving surgery and mastectomy, including recovery and likely appearance.",
+      "source_ref": "Synthetic consultation note"
+    }
+  ],
+  "source_notes": [
+    {
+      "id": "NOTE-01",
+      "text": "Entirely synthetic teaching case containing no real patient information."
+    }
+  ]
+}

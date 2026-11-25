@@ -1,0 +1,11 @@
+name: team-navigator
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip>=24
+  - pip:
+      - openai>=2,<3
+      - pydantic>=2.9,<3
+      - azure-identity>=1.19,<2
+      - dotenv>=0.9.9

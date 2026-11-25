@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team Navigator: step through a simulated MDT meeting</title>
+<meta name="description" content="Interactive demo of Team Navigator, an LLM-powered facilitator for multidisciplinary team meetings. Step through a simulated deliberation on a synthetic breast cancer case.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #EDF1F2;
+  --surface: #FFFFFF;
+  --sunk: #E3E9EB;
+  --ink: #14212A;
+  --muted: #566570;
+  --line: #C9D3D8;
+  --ai: #3445A6;
+  --ai-wash: #E4E8F7;
+  --team: #1D6A51;
+  --team-wash: #DFEEE7;
+  --warn: #8A5A00;
+  --warn-wash: #FBF0D9;
+  --r-surg: #9B3B68;
+  --r-rad: #1C7489;
+  --r-path: #86611A;
+  --r-onc: #4A7630;
+  --r-cns: #A33A3A;
+  --r-none: #6B7780;
+  --sans: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --radius-s: 4px;
+  --radius-m: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #0F161A;
+    --surface: #162026;
+    --sunk: #1C282F;
+    --ink: #E3EAED;
+    --muted: #9BAAB3;
+    --line: #2D3C44;
+    --ai: #A3B0FF;
+    --ai-wash: #1C2446;
+    --team: #72CCA8;
+    --team-wash: #142E27;
+    --warn: #EBB963;
+    --warn-wash: #2D2412;
+    --r-surg: #E68DB7;
+    --r-rad: #6FC6D9;
+    --r-path: #DDB462;
+    --r-onc: #A2CE7F;
+    --r-cns: #F09090;
+    --r-none: #93A1AA;
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--sans);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+a { color: var(--ai); text-underline-offset: 2px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ai); outline-offset: 2px; border-radius: 3px; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.25; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+.masthead { padding-top: 40px; padding-bottom: 28px; }
+.masthead h1 {
+  font: 600 clamp(2rem, 4.4vw, 3rem)/1.05 var(--serif);
+  letter-spacing: -0.01em;
+}
+.masthead .lede { margin-top: 12px; max-width: 64ch; font-size: 1.125rem; color: var(--muted); }
+.masthead .notes { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.9375rem; color: var(--muted); }
+.masthead .notes strong { color: var(--ink); font-weight: 700; }
+
+/* Swimlane stepper */
+.track { overflow-x: auto; border-radius: var(--radius-m); background: var(--surface); border: 1px solid var(--line); }
+.track-inner { position: relative; min-width: 1000px; height: 184px; display: grid; grid-template-columns: 132px 1fr; }
+.lanes { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr 1fr; pointer-events: none; }
+.lanes div:first-child { background: var(--ai-wash); }
+.lanes div:last-child { background: var(--team-wash); }
+.lane-labels { position: sticky; left: 0; display: grid; grid-template-rows: 1fr 1fr; z-index: 2; }
+.lane-labels span:first-child { background: var(--ai-wash); }
+.lane-labels span:last-child { background: var(--team-wash); }
+.lane-labels span { display: flex; align-items: center; padding: 0 16px; font-weight: 700; font-size: 0.9375rem; line-height: 1.2; }
+.lane-labels span:first-child { color: var(--ai); }
+.lane-labels span:last-child { color: var(--team); }
+.field { position: relative; z-index: 1; }
+.field svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.field .line-done { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.field .line-todo { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; opacity: .7; }
+.nodes { list-style: none; }
+.nodes li { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
+.node {
+  display: grid; place-items: center; position: relative;
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid var(--muted); background: var(--surface);
+  font-weight: 700; font-size: 0.8125rem; cursor: pointer; padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.node:hover { border-color: var(--ink); }
+.node.is-done { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+.node[aria-current="step"] { border-color: var(--lane); background: var(--lane); color: var(--surface); box-shadow: 0 0 0 5px color-mix(in srgb, var(--lane) 25%, transparent); }
+.node-label {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 0.8125rem; color: var(--muted); font-weight: 400; pointer-events: none;
+}
+.lane-ai .node-label { bottom: calc(100% + 8px); }
+.lane-team .node-label { top: calc(100% + 8px); }
+.node[aria-current="step"] .node-label { color: var(--ink); font-weight: 700; }
+.lane-ai { --lane: var(--ai); }
+.lane-team { --lane: var(--team); }
+
+/* Main layout */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; margin-top: 28px; padding-bottom: 120px; }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 32px clamp(20px, 4vw, 40px) 40px; min-height: 420px; }
+.stage-head { border-left: 4px solid var(--lane); padding-left: 16px; margin-bottom: 28px; }
+.stage-head .who { font-size: 0.9375rem; font-weight: 700; color: var(--lane); }
+.stage-head h2 { margin-top: 4px; font: 600 1.75rem/1.2 var(--serif); }
+.stage-head h2:focus { outline: none; }
+.stage-head .what { margin-top: 8px; color: var(--muted); max-width: 68ch; }
+
+.block + .block { margin-top: 32px; }
+.block > h3 { font-size: 1.0625rem; font-weight: 700; margin-bottom: 12px; }
+.block > h3 .count { color: var(--muted); font-weight: 400; }
+.hint { font-size: 0.875rem; color: var(--muted); }
+
+/* Record items */
+.record-group + .record-group { margin-top: 18px; }
+.record-group h4 { font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.record-item { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.record-item:last-child { border-bottom: 1px solid var(--line); }
+.record-item .text { font: 400 1.0625rem/1.55 var(--serif); }
+.record-item .src { font-size: 0.8125rem; color: var(--muted); margin-top: 2px; }
+.referral { font: italic 400 1.125rem/1.5 var(--serif); padding: 16px 20px; background: var(--sunk); border-radius: var(--radius-s); max-width: 68ch; }
+
+/* ID chips */
+.ref {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.8125rem; font-weight: 700; line-height: 1;
+  padding: 4px 7px 4px 6px; border-radius: var(--radius-s);
+  border: 1px solid var(--line); border-left: 3px solid var(--rc, var(--muted));
+  background: var(--surface); cursor: pointer; white-space: nowrap;
+  font-variant-numeric: tabular-nums; vertical-align: 1px;
+}
+.ref:hover { background: var(--sunk); }
+.ref.k-record { --rc: var(--ink); }
+.ref.k-issue { --rc: var(--ai); }
+.ref.k-brief { --rc: var(--ai); }
+.ref.k-missing { --rc: var(--warn); border-style: dashed; border-left-style: solid; cursor: help; }
+.refs { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+
+.role-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.875rem; font-weight: 700; color: var(--rc, var(--ink)); white-space: nowrap;
+}
+.role-tag::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--rc, var(--muted)); flex: none; }
+.role-tag.is-absent { color: var(--muted); font-weight: 400; }
+.role-tag.is-absent::before { background: transparent; border: 1.5px dashed var(--muted); }
+.roles { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+.r-surg { --rc: var(--r-surg); }
+.r-rad { --rc: var(--r-rad); }
+.r-path { --rc: var(--r-path); }
+.r-onc { --rc: var(--r-onc); }
+.r-cns { --rc: var(--r-cns); }
+
+/* Issues */
+.issue { padding: 16px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 64px 1fr; gap: 12px; }
+.issue:last-child { border-bottom: 1px solid var(--line); }
+.issue .id { font-weight: 700; color: var(--ai); font-size: 0.875rem; padding-top: 2px; }
+.issue .desc { font-weight: 700; }
+.issue .why { margin-top: 4px; color: var(--muted); }
+.issue .meta { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; font-size: 0.875rem; }
+.type-tag { font-size: 0.8125rem; padding: 2px 8px; border-radius: 99px; background: var(--sunk); color: var(--ink); white-space: nowrap; }
+.type-tag.is-priority { background: var(--team-wash); }
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; }
+@media (max-width: 640px) { .summary-grid { grid-template-columns: 1fr; } }
+.summary-grid dt { font-size: 0.875rem; font-weight: 700; color: var(--muted); }
+.summary-grid dd { margin: 4px 0 0; }
+.summary-grid dd.none { color: var(--warn); font-style: italic; }
+.notice { margin-top: 24px; padding: 12px 16px; border-radius: var(--radius-s); background: var(--ai-wash); font-size: 0.9375rem; max-width: 72ch; }
+
+/* Agenda */
+.agenda { list-style: none; counter-reset: pt; }
+.agenda li { counter-increment: pt; display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 18px 0; border-top: 1px solid var(--line); }
+.agenda li:last-child { border-bottom: 1px solid var(--line); }
+.agenda li::before { content: counter(pt); font: 600 1.5rem/1 var(--serif); color: var(--ai); }
+.agenda h4 { font-size: 1.0625rem; }
+.agenda p { margin-top: 4px; color: var(--muted); max-width: 64ch; }
+.agenda .meta { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+
+/* Discussion */
+.earlier { list-style: none; border-left: 2px solid var(--line); margin-left: 4px; }
+.earlier li { padding: 4px 0 12px 16px; position: relative; }
+.earlier li::before { content: ""; position: absolute; left: -6px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--rc); }
+.earlier .role-tag::before { display: none; }
+.earlier p { font-size: 0.9375rem; color: var(--muted); max-width: 68ch; }
+.speaker { border-left: 4px solid var(--rc); padding: 4px 0 4px 20px; }
+.speaker .name { font: 600 1.375rem/1.2 var(--serif); color: var(--rc); }
+.speaker .summary { margin-top: 8px; font: 400 1.125rem/1.55 var(--serif); max-width: 66ch; }
+.responds { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 0.9375rem; color: var(--muted); }
+
+.claims { list-style: none; }
+.claim { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.claim:last-child { border-bottom: 1px solid var(--line); }
+.claim .cid { font-weight: 700; font-size: 0.8125rem; color: var(--rc); padding-top: 3px; font-variant-numeric: tabular-nums; }
+.claim .kind { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.claim .cites { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 0.875rem; color: var(--muted); }
+.claim .cites .none { color: var(--warn); font-style: italic; }
+.conf { font-size: 0.8125rem; color: var(--muted); }
+@media (max-width: 560px) { .claim, .issue, .record-item { grid-template-columns: 1fr; gap: 4px; } }
+
+.option-box { border: 1px solid var(--line); border-radius: var(--radius-m); padding: 18px 20px; background: var(--paper); }
+.option-box h4 { font-size: 1.0625rem; }
+.option-box p { margin-top: 6px; max-width: 68ch; }
+.option-box .row { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.875rem; color: var(--muted); }
+.plain-list { list-style: none; }
+.plain-list li { padding: 8px 0 8px 18px; position: relative; max-width: 72ch; }
+.plain-list li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 6px; height: 2px; background: var(--muted); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+@media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+
+/* Options map */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 18px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: 3px; background: var(--paper); }
+.seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 99px; cursor: pointer; font-size: 0.9375rem; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 700; }
+.opt { border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
+.opt + .opt { margin-top: 18px; }
+.opt-head { padding: 18px 20px; border-left: 4px solid var(--rc); display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; }
+.opt-head h3 { font-size: 1.0625rem; max-width: 70ch; }
+.opt-head .by { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 0.875rem; color: var(--muted); }
+.support { text-align: right; font-size: 0.875rem; color: var(--muted); }
+.support strong { display: block; font: 600 1.75rem/1 var(--serif); color: var(--ink); }
+.opt-cols { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+@media (max-width: 860px) { .opt-cols { grid-template-columns: 1fr; } }
+.col { padding: 16px 20px; }
+.col + .col { border-left: 1px solid var(--line); }
+@media (max-width: 860px) { .col + .col { border-left: 0; border-top: 1px solid var(--line); } }
+.col h4 { font-size: 0.9375rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.col h4 .mark { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; color: var(--surface); flex: none; }
+.col.sup h4 .mark { background: var(--team); }
+.col.opp h4 .mark { background: var(--r-cns); }
+.col.mis h4 .mark { background: var(--warn); }
+.arg + .arg { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.arg p { font-size: 0.9375rem; }
+.arg .refs { margin-top: 8px; }
+.arg .roles { margin-top: 8px; }
+.blocking { display: inline-block; margin-top: 8px; font-size: 0.8125rem; font-weight: 700; color: var(--warn); background: var(--warn-wash); padding: 2px 8px; border-radius: 99px; }
+.col .empty { font-size: 0.9375rem; color: var(--muted); font-style: italic; }
+.opt details { border-top: 1px solid var(--line); padding: 12px 20px; font-size: 0.9375rem; }
+.opt summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+.opt details ul { margin-top: 6px; }
+.warn-box { padding: 16px 20px; background: var(--warn-wash); border-radius: var(--radius-s); }
+.warn-box li { max-width: 74ch; }
+.empty-row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.empty-row:last-child { border-bottom: 1px solid var(--line); }
+.empty-row span:last-child { color: var(--muted); }
+@media (max-width: 560px) { .empty-row { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Decision */
+.handover { font: 400 1.25rem/1.5 var(--serif); max-width: 60ch; }
+.decide { list-style: none; }
+.decide li { display: grid; grid-template-columns: 1fr auto; gap: 12px 24px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+.decide li:last-child { border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) { .decide li { grid-template-columns: 1fr; } }
+.decide .lbl { font-weight: 700; max-width: 62ch; }
+.decide .sub { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.875rem; color: var(--muted); align-items: center; }
+.decide fieldset { border: 0; padding: 0; margin: 0; }
+.decide legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.choice { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: 3px; background: var(--paper); }
+.choice label { position: relative; }
+.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.choice span { display: block; padding: 6px 12px; border-radius: 99px; font-size: 0.875rem; cursor: pointer; }
+.choice input:checked + span { background: var(--team); color: var(--surface); font-weight: 700; }
+.choice input[value="defer"]:checked + span { background: var(--warn); }
+.choice input[value="aside"]:checked + span { background: var(--muted); }
+.choice input:focus-visible + span { outline: 2px solid var(--ai); outline-offset: 1px; }
+.tally { margin-top: 16px; font-weight: 700; }
+
+/* Evidence panel */
+.panel { position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 120px); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); }
+@media (max-width: 960px) { .panel { position: static; max-height: none; } }
+.panel-head { padding: 18px 20px 12px; border-bottom: 1px solid var(--line); }
+.panel-head h2 { font-size: 1.0625rem; }
+.panel-head p { margin-top: 4px; font-size: 0.875rem; color: var(--muted); }
+.panel section { padding: 14px 20px 18px; }
+.panel section + section { border-top: 1px solid var(--line); }
+.panel h3 { font-size: 0.9375rem; margin-bottom: 8px; }
+.ledger { list-style: none; }
+.ledger li { padding: 7px 8px; margin: 0 -8px; border-radius: var(--radius-s); font-size: 0.875rem; display: grid; grid-template-columns: 74px 1fr; gap: 8px; transition: background-color .6s; }
+.ledger li .lid { font-weight: 700; color: var(--rc, var(--ink)); font-size: 0.8125rem; font-variant-numeric: tabular-nums; padding-top: 1px; }
+.ledger li.is-target { background: var(--ai-wash); box-shadow: inset 0 0 0 1px var(--ai); transition: none; }
+.ledger-role { margin: 12px 0 4px; }
+.ledger-role:first-child { margin-top: 0; }
+.panel .empty { font-size: 0.875rem; color: var(--muted); }
+
+/* Bottom nav */
+.navbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.navbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+.navbar .where { font-size: 0.9375rem; color: var(--muted); text-align: center; flex: 1; }
+.navbar .where strong { color: var(--ink); }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 9px 16px; border-radius: var(--radius-s); cursor: pointer; font-weight: 700; font-size: 0.9375rem; min-width: 44px; }
+.btn:hover:not(:disabled) { border-color: var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn-primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 85%, var(--ai)); }
+@media (max-width: 560px) { .navbar .where .keys { display: none; } .btn .long { display: none; } }
+
+/* Popover */
+.pop {
+  position: absolute; z-index: 30; width: min(380px, calc(100vw - 24px));
+  background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--rc, var(--ink));
+  border-radius: var(--radius-s); padding: 14px 16px; box-shadow: 0 10px 30px rgba(10, 20, 28, .18);
+}
+.pop[hidden] { display: none; }
+.pop .pid { font-weight: 700; font-size: 0.875rem; color: var(--rc, var(--ink)); }
+.pop .pkind { font-size: 0.8125rem; color: var(--muted); }
+.pop .ptext { margin-top: 8px; font-size: 0.9375rem; }
+.pop .ptext.serif { font: 400 1.0625rem/1.5 var(--serif); }
+.pop .pclose { position: absolute; top: 6px; right: 6px; border: 0; background: transparent; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; font-size: 1.25rem; line-height: 1; color: var(--muted); }
+.pop .pclose:hover { background: var(--sunk); }
+
+.load-error { margin: 40px auto; max-width: 640px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); }
+.load-error h2 { font: 600 1.375rem/1.3 var(--serif); }
+.load-error p { margin-top: 10px; }
+.load-error code { background: var(--sunk); padding: 1px 5px; border-radius: 3px; }
+
+footer.colophon { padding-bottom: 110px; font-size: 0.875rem; color: var(--muted); }
+footer.colophon p { max-width: 80ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap masthead">
+  <h1>Team Navigator</h1>
+  <p class="lede">Step through a simulated multidisciplinary team meeting and see how an LLM facilitator prepares the case, follows the discussion and organises the options, while the decision stays with the clinicians.</p>
+  <div class="notes">
+    <span><strong>Synthetic case.</strong> No real patient information.</span>
+    <span><strong>Simulated specialists.</strong> Each clinician is a separately prompted LLM agent, not clinical advice.</span>
+    <span id="links"></span>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="track" aria-label="Meeting steps">
+    <div class="track-inner">
+      <div class="lanes" aria-hidden="true"><div></div><div></div></div>
+      <div class="lane-labels" aria-hidden="true"><span>Team Navigator</span><span>Clinical team</span></div>
+      <div class="field">
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+          <polyline class="line-todo" id="lineTodo" points=""></polyline>
+          <polyline class="line-done" id="lineDone" points=""></polyline>
+        </svg>
+        <ol class="nodes" id="nodes"></ol>
+      </div>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <main class="stage" id="stage" aria-live="polite"></main>
+    <aside class="panel" id="panel" aria-label="Evidence"></aside>
+  </div>
+</div>
+
+<footer class="wrap colophon">
+  <p>Data from the Team Navigator prompt demo: a pre-meeting brief and a discussion map generated by the facilitator, and contributions from five simulated specialist agents, replayed here exactly as recorded. Ordering options by the number of supporting roles is computed by this page and is not part of the facilitator’s output.</p>
+</footer>
+
+<div class="navbar">
+  <div class="wrap">
+    <button class="btn" id="prev" type="button"><span aria-hidden="true">←</span> <span class="long">Back</span></button>
+    <p class="where" id="where"></p>
+    <button class="btn btn-primary" id="next" type="button"></button>
+  </div>
+</div>
+
+<div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="popId" hidden>
+  <button class="pclose" type="button" aria-label="Close">×</button>
+  <div class="pid" id="popId"></div>
+  <div class="pkind" id="popKind"></div>
+  <div class="ptext" id="popText"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* Optional links shown in the header. Leave a URL empty to hide it. */
+  /* TODO: paper and repo URL */
+  const LINKS = [
+    { label: "Read the paper", url: "" },
+    { label: "Source code on GitHub", url: "https://github.com/So-Cool/TeamNavigator" }
+  ];
+  const DATA = {
+    record: "data/appendix_sample_case_demo.json",
+    result: "data/team_navigator_result.json"
+  };
+
+  const ROLE_META = {
+    "Breast surgeon": { cls: "r-surg", short: "Surgeon", slug: "surgeon" },
+    "Radiologist": { cls: "r-rad", short: "Radiologist", slug: "radiologist" },
+    "Pathologist": { cls: "r-path", short: "Pathologist", slug: "pathologist" },
+    "Medical oncologist": { cls: "r-onc", short: "Oncologist", slug: "oncologist" },
+    "Clinical nurse specialist": { cls: "r-cns", short: "Nurse specialist", slug: "nurse" }
+  };
+  const CLAIM_TYPE = { fact: "Recorded fact", interpretation: "Interpretation", judgement: "Clinical judgement" };
+  const ISSUE_TYPE = { missing_information: "Missing information", patient_priority: "Patient priority", conflicting_information: "Conflicting information", abnormal_indicator: "Abnormal indicator" };
+  const RECORD_SECTIONS = [
+    ["demographics", "Demographics"], ["presenting_problem", "Presenting problem"], ["history", "History"],
+    ["findings", "Findings"], ["investigations", "Investigations"], ["patient_preferences", "Patient preferences"],
+    ["source_notes", "Notes"]
+  ];
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const roleCls = r => (ROLE_META[r] ? ROLE_META[r].cls : "");
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  const S = { record: null, res: null, steps: [], i: 0, order: "proposed", decisions: {}, reg: new Map(), speakers: [], present: new Set() };
+
+  /* ---------- registry of every referenceable ID ---------- */
+  function buildRegistry() {
+    const reg = S.reg;
+    for (const [key, label] of RECORD_SECTIONS) {
+      const v = S.record[key];
+      if (!v) continue;
+      for (const item of [].concat(v)) {
+        if (item && item.id) reg.set(item.id, { kind: "record", label: `Patient record, ${label.toLowerCase()}`, text: item.text, src: item.source_ref });
+      }
+    }
+    const brief = S.res.stage_1_ai_pre_meeting_brief.output;
+    reg.set("CASE_BRIEF", { kind: "brief", label: "Team Navigator case brief", text: "Refers to the pre-meeting case brief as a whole rather than a specific item in it." });
+    for (const iss of brief.issues) reg.set(iss.id, { kind: "issue", label: "Issue flagged in the case brief", text: iss.description });
+    S.speakers.forEach((sp, si) => {
+      for (const c of sp.claims) reg.set(c.id, { kind: "claim", role: sp.role, speaker: si, label: `Claim by ${sp.role}, ${(CLAIM_TYPE[c.claim_type] || c.claim_type).toLowerCase()}, ${c.confidence} confidence`, text: c.statement });
+      for (const o of sp.proposed_options) reg.set(o.id, { kind: "option", role: sp.role, speaker: si, label: `Option proposed by ${sp.role}`, text: o.label });
+    });
+  }
+
+  function chip(id) {
+    const e = S.reg.get(id);
+    if (!e) return `<span class="ref k-missing" title="This ID does not match any item in the record or discussion">${esc(id)}</span>`;
+    const cls = e.role ? roleCls(e.role) : `k-${e.kind}`;
+    return `<button type="button" class="ref ${cls}" data-ref="${esc(id)}" aria-label="Show ${esc(id)}">${esc(id)}</button>`;
+  }
+  const chips = ids => (ids && ids.length ? `<span class="refs">${ids.map(chip).join("")}</span>` : "");
+  const ID_RE = /\b(?:[A-Z]+-(?:CLAIM|OPTION)-\d+|ISS-\d+|DEM-\d+|PRES-\d+|NOTE-\d+|[HFIP]-\d+)\b|\bCASE_BRIEF\b/g;
+  const linkify = text => esc(text).replace(ID_RE, m => chip(m));
+
+  function roleTag(r) {
+    const absent = !S.present.has(r);
+    return `<span class="role-tag ${roleCls(r)}${absent ? " is-absent" : ""}"${absent ? ` title="Not present in the simulated meeting"` : ""}>${esc(r)}</span>`;
+  }
+  const roleTags = rs => `<span class="roles">${(rs || []).map(roleTag).join("")}</span>`;
+
+  /* ---------- steps ---------- */
+  function buildSteps() {
+    const n = S.speakers.length;
+    const letters = "abcdefghij";
+    S.steps = [
+      { key: "record", lane: "team", num: "1", label: "Patient record", who: "Clinical team", title: "Prepare and review patient records", what: "Clinicians assemble the referral. Every item carries an ID so that later statements can point back to it.", render: renderRecord },
+      { key: "brief", lane: "ai", num: "2", label: "Case brief", who: "Team Navigator, before the meeting", title: "Prepare a concise case brief", what: "Team Navigator reads only the record, summarises it and flags issues that could affect the evaluation of options. It does not give treatment advice.", render: renderBrief },
+      { key: "agenda", lane: "ai", num: "3", label: "Points to address", who: "Team Navigator, at the start of the case", title: "Present key points for discussion", what: "When the case comes up, Team Navigator shows the points the team may want to address. Specialists then present as usual.", render: renderAgenda },
+      ...S.speakers.map((sp, si) => ({
+        key: (ROLE_META[sp.role] || {}).slug || `speaker-${si + 1}`, lane: "team", num: n > 1 ? `4${letters[si]}` : "4",
+        label: (ROLE_META[sp.role] || {}).short || sp.role, who: `Clinical team, speaker ${si + 1} of ${n} (simulated)`,
+        title: `${sp.role} presents`, what: si === 0
+          ? "Each specialist speaks in turn, separating facts, interpretations and judgements, and linking each claim to its evidence. Team Navigator listens without intervening."
+          : "This specialist has heard everyone before them and responds only to earlier claims relevant to their role.",
+        speaker: si, render: () => renderSpeaker(si)
+      })),
+      { key: "options", lane: "ai", num: "5", label: "Options", who: "Team Navigator, after the presentations", title: "Organise treatment options", what: "Team Navigator turns the discussion into a map: for each proposed option, the arguments for and against it, attributed to the specialists who made them, and the evidence still missing.", render: renderOptions },
+      { key: "decision", lane: "team", num: "6", label: "Decision", who: "Clinical team", title: "Team discussion and final decision", what: "Team Navigator stops here. The team reviews the map, discusses further and records or defers its decision.", render: renderDecision }
+    ];
+  }
+  const speakersHeard = () => {
+    const st = S.steps[S.i];
+    if (st.speaker !== undefined) return st.speaker + 1;
+    return S.i > S.steps.findIndex(s => s.speaker !== undefined) ? S.speakers.length : 0;
+  };
+
+  /* ---------- renderers ---------- */
+  function renderRecord() {
+    const r = S.record;
+    let groups = "";
+    for (const [key, label] of RECORD_SECTIONS) {
+      const items = [].concat(r[key] || []).filter(Boolean);
+      if (!items.length) continue;
+      groups += `<div class="record-group"><h4>${esc(label)}</h4>${items.map(it => `
+        <div class="record-item"><div>${chip(it.id)}</div><div><p class="text">${esc(it.text)}</p>${it.source_ref ? `<p class="src">${esc(it.source_ref)}</p>` : ""}</div></div>`).join("")}</div>`;
+    }
+    return `
+      <div class="block"><h3>Referral question</h3><p class="referral">${esc(r.referral_question)}</p></div>
+      <div class="block"><h3>Record <span class="count">${esc(r.case_id)}</span></h3>${groups}</div>`;
+  }
+
+  function renderBrief() {
+    const b = S.res.stage_1_ai_pre_meeting_brief.output;
+    const cs = b.case_summary;
+    const line = (arr) => {
+      if (!arr || !arr.length) return `<dd class="none">Not recorded</dd>`;
+      return `<dd>${arr.map(x => typeof x === "string" ? `<p>${esc(x)}</p>` : `<p>${esc(x.statement)} ${chips(x.source_ids)}</p>`).join("")}</dd>`;
+    };
+    const issue = iss => `
+      <div class="issue">
+        <div class="id">${esc(iss.id)}</div>
+        <div>
+          <p class="desc">${esc(iss.description)}</p>
+          <p class="why">${esc(iss.why_it_matters)}</p>
+          <div class="meta">
+            <span class="type-tag${iss.issue_type === "patient_priority" ? " is-priority" : ""}">${esc(ISSUE_TYPE[iss.issue_type] || iss.issue_type)}</span>
+            ${chips(iss.source_ids)}
+          </div>
+          <div class="meta">${roleTags(iss.relevant_specialists)}</div>
+        </div>
+      </div>`;
+    const before = b.issues.filter(x => x.handling === "resolve_before_meeting");
+    const during = b.issues.filter(x => x.handling !== "resolve_before_meeting");
+    return `
+      <div class="block"><h3>Case overview</h3>
+        <dl class="summary-grid">
+          <div><dt>Presenting problem</dt><dd>${esc(cs.presenting_problem)}</dd></div>
+          <div><dt>Relevant history</dt>${line(cs.relevant_history)}</div>
+          <div><dt>Findings</dt>${line(cs.findings)}</div>
+          <div><dt>Investigations</dt>${line(cs.investigations)}</div>
+          <div><dt>Functional and social context</dt>${line(cs.functional_and_social_context)}</div>
+          <div><dt>Patient preferences</dt>${line(cs.patient_preferences)}</div>
+        </dl>
+      </div>
+      <div class="block"><h3>Resolve before the meeting <span class="count">${before.length}</span></h3>
+        ${before.length ? before.map(issue).join("") : `<p class="hint">None flagged.</p>`}
+      </div>
+      <div class="block"><h3>Bring to the meeting <span class="count">${during.length}</span></h3>
+        ${during.length ? during.map(issue).join("") : `<p class="hint">None flagged.</p>`}
+        <p class="hint" style="margin-top:12px">A dashed marker means that specialty was not part of the simulated meeting.</p>
+      </div>
+      ${b.verification_notice ? `<p class="notice">${esc(b.verification_notice)}</p>` : ""}`;
+  }
+
+  function renderAgenda() {
+    const b = S.res.stage_1_ai_pre_meeting_brief.output;
+    return `
+      <div class="block"><h3>Case at the meeting</h3><p class="referral">${esc(b.case_summary.presenting_problem)} ${esc(b.case_summary.investigations.map(x => x.statement).join(" "))}</p></div>
+      <div class="block"><h3>Points to address <span class="count">${b.discussion_points.length}</span></h3>
+        <ol class="agenda">${b.discussion_points.map(p => `
+          <li><div>
+            <h4>${esc(p.topic)}</h4>
+            <p>${esc(p.reason_for_discussion)}</p>
+            <div class="meta">${chips(p.source_ids)}${roleTags(p.relevant_specialists)}</div>
+          </div></li>`).join("")}
+        </ol>
+      </div>`;
+  }
+
+  function renderSpeaker(si) {
+    const sp = S.speakers[si];
+    const rc = roleCls(sp.role);
+    const earlier = S.speakers.slice(0, si);
+    const claim = c => `
+      <li class="claim ${rc}">
+        <div class="cid">${esc(c.id)}</div>
+        <div>
+          <div class="kind"><span class="type-tag">${esc(CLAIM_TYPE[c.claim_type] || c.claim_type)}</span><span class="conf">${esc(c.confidence)} confidence</span></div>
+          <p>${esc(c.statement)}</p>
+          <div class="cites">Based on ${c.source_ids && c.source_ids.length ? chips(c.source_ids) : `<span class="none">no cited source</span>`}</div>
+        </div>
+      </li>`;
+    const opt = o => `
+      <div class="option-box">
+        <h4>${esc(o.label)}</h4>
+        <p>${esc(o.description)}</p>
+        <div class="row">Supported by own claims ${chips(o.supporting_claim_ids)}</div>
+        ${o.conditions && o.conditions.length ? `<ul class="plain-list" style="margin-top:8px">${o.conditions.map(c => `<li>${linkify(c)}</li>`).join("")}</ul>` : ""}
+      </div>`;
+    return `
+      ${earlier.length ? `<div class="block"><h3>Earlier in the discussion</h3>
+        <ol class="earlier">${earlier.map(e => `<li class="${roleCls(e.role)}"><span class="role-tag ${roleCls(e.role)}">${esc(e.role)}</span><p>${esc(e.position_summary)}</p></li>`).join("")}</ol></div>` : ""}
+      <div class="block">
+        <div class="speaker ${rc}">
+          <p class="name">${esc(sp.role)}</p>
+          <p class="summary">${esc(sp.position_summary)}</p>
+          ${sp.responds_to_claim_ids && sp.responds_to_claim_ids.length ? `<div class="responds">Responds to ${chips(sp.responds_to_claim_ids)}</div>` : (si === 0 ? `<div class="responds">Opens the discussion, so there are no earlier claims to respond to.</div>` : `<div class="responds">Does not respond to any earlier claim directly.</div>`)}
+        </div>
+      </div>
+      <div class="block"><h3>Claims <span class="count">${sp.claims.length}</span></h3><ol class="claims">${sp.claims.map(claim).join("")}</ol></div>
+      <div class="block"><h3>Proposed ${sp.proposed_options.length === 1 ? "option" : "options"}</h3>${sp.proposed_options.length ? sp.proposed_options.map(opt).join("") : `<p class="hint">No option proposed.</p>`}</div>
+      <div class="block two-col">
+        <div><h3 style="font-size:1.0625rem;margin-bottom:8px">Uncertainties</h3><ul class="plain-list">${(sp.uncertainties || []).map(u => `<li>${linkify(u)}</li>`).join("") || `<li>None stated.</li>`}</ul></div>
+        <div><h3 style="font-size:1.0625rem;margin-bottom:8px">Questions for the team</h3><ul class="plain-list">${(sp.questions_for_team || []).map(q => `<li>${linkify(q)}</li>`).join("") || `<li>None asked.</li>`}</ul></div>
+      </div>`;
+  }
+
+  function supportRoles(o) {
+    const set = new Set();
+    for (const a of o.supporting_arguments || []) for (const r of a.attributed_to || []) set.add(r);
+    return [...set];
+  }
+
+  function renderOptions() {
+    const out = S.res.stage_3_ai_discussion_map.output;
+    const opts = out.candidate_options.map((o, idx) => ({ o, idx, sup: supportRoles(o) }));
+    if (S.order === "support") opts.sort((a, b) => b.sup.length - a.sup.length || a.idx - b.idx);
+    const arg = a => `<div class="arg"><p>${esc(a.statement)}</p>${roleTags(a.attributed_to)}${chips(a.claim_ids)}</div>`;
+    const miss = m => `<div class="arg"><p>${esc(m.question)}</p>${m.responsible_role ? `<div class="roles" style="margin-top:8px"><span class="hint">To answer:</span> ${roleTag(m.responsible_role)}</div>` : ""}${chips(m.claim_ids)}${m.blocking ? `<span class="blocking">Blocks the decision</span>` : ""}</div>`;
+    const card = ({ o, sup }) => `
+      <article class="opt">
+        <div class="opt-head ${roleCls(o.proposed_by)}">
+          <div>
+            <h3>${esc(o.label)}</h3>
+            <div class="by">Proposed by ${roleTag(o.proposed_by)} ${chip(o.id)}</div>
+          </div>
+          <div class="support"><strong>${sup.length}</strong>${sup.length === 1 ? "role" : "roles"} in support</div>
+        </div>
+        <div class="opt-cols">
+          <div class="col sup"><h4><span class="mark" aria-hidden="true">+</span>Supporting</h4>${(o.supporting_arguments || []).map(arg).join("") || `<p class="empty">None recorded.</p>`}</div>
+          <div class="col opp"><h4><span class="mark" aria-hidden="true">−</span>Opposing or qualifying</h4>${(o.opposing_or_qualifying_arguments || []).map(arg).join("") || `<p class="empty">None recorded.</p>`}</div>
+          <div class="col mis"><h4><span class="mark" aria-hidden="true">?</span>Missing evidence</h4>${(o.missing_evidence || []).map(miss).join("") || `<p class="empty">None identified for this option.</p>`}</div>
+        </div>
+        ${o.conditions && o.conditions.length ? `<details><summary>${plural(o.conditions.length, "condition", "conditions")} attached by the proposer</summary><ul class="plain-list">${o.conditions.map(c => `<li>${linkify(c)}</li>`).join("")}</ul></details>` : ""}
+      </article>`;
+    const emptyRow = (name, arr, none) => `<div class="empty-row"><span>${esc(name)}</span><span>${arr && arr.length ? `<ul class="plain-list">${arr.map(x => `<li>${linkify(typeof x === "string" ? x : (x.statement || x.prompt || JSON.stringify(x)))}</li>`).join("")}</ul>` : esc(none)}</span></div>`;
+    const counts = new Set(opts.map(x => x.sup.length));
+    const toolbar = counts.size > 1
+      ? `<div class="toolbar">
+        <div class="seg" role="group" aria-label="Order options">
+          <button type="button" data-order="proposed" aria-pressed="${S.order === "proposed"}">Order proposed</button>
+          <button type="button" data-order="support" aria-pressed="${S.order === "support"}">Most roles in support</button>
+        </div>
+        <span class="hint">Roles in support counts the distinct specialists cited in an option’s supporting arguments. This page computes it; it isn’t in the facilitator’s output.</span>
+      </div>`
+      : `<div class="toolbar"><span class="hint">Options appear in the order they were proposed. Every option here is supported by ${plural([...counts][0] || 0, "role", "roles")}, so ranking by support wouldn’t change the order. Roles in support counts the distinct specialists cited in an option’s supporting arguments; this page computes it, and it isn’t in the facilitator’s output.</span></div>`;
+    return `
+      ${toolbar}
+      ${opts.map(card).join("")}
+      ${out.traceability_warnings && out.traceability_warnings.length ? `<div class="block"><h3>Traceability warnings <span class="count">${out.traceability_warnings.length}</span></h3><div class="warn-box"><ul class="plain-list">${out.traceability_warnings.map(w => `<li>${linkify(w)}</li>`).join("")}</ul></div></div>` : ""}
+      <div class="block"><h3>Facilitator additions</h3>
+        ${emptyRow("Prompts to the team", out.facilitator_prompts, "None generated in this run.")}
+        ${emptyRow("Unverified AI background", out.unverified_ai_background, "None generated in this run. Any background would be marked for verification and never presented as a specialist statement.")}
+      </div>`;
+  }
+
+  function renderDecision() {
+    const out = S.res.stage_3_ai_discussion_map.output;
+    const ns = S.res.next_step || {};
+    const opts = out.candidate_options;
+    const row = o => {
+      const blocking = (o.missing_evidence || []).filter(m => m.blocking).length;
+      const v = S.decisions[o.id] || "";
+      const name = `d-${o.id}`;
+      const radio = (val, txt) => `<label><input type="radio" name="${esc(name)}" value="${val}" data-opt="${esc(o.id)}"${v === val ? " checked" : ""}><span>${txt}</span></label>`;
+      return `<li>
+        <div>
+          <p class="lbl">${esc(o.label)}</p>
+          <div class="sub">${roleTag(o.proposed_by)}${blocking ? `<span class="blocking" style="margin-top:0">${plural(blocking, "blocking question", "blocking questions")} open</span>` : ""}</div>
+        </div>
+        <fieldset><legend>Decision on ${esc(o.label)}</legend><div class="choice">${radio("adopt", "Adopt")}${radio("defer", "Defer")}${radio("aside", "Set aside")}</div></fieldset>
+      </li>`;
+    };
+    return `
+      <div class="block"><p class="handover">Team Navigator does not recommend an option. ${esc(ns.action || "The team assesses every candidate option and records or defers the decision.")}</p></div>
+      <div class="block"><h3>Record the team’s decision</h3>
+        <p class="hint" style="margin-bottom:12px">Try it as the team would. Choices stay on this page and reset when you reload.</p>
+        <ul class="decide">${opts.map(row).join("")}</ul>
+        <p class="tally" id="tally">${tally()}</p>
+      </div>`;
+  }
+  function tally() {
+    const opts = S.res.stage_3_ai_discussion_map.output.candidate_options;
+    const c = { adopt: 0, defer: 0, aside: 0 };
+    for (const o of opts) if (S.decisions[o.id]) c[S.decisions[o.id]]++;
+    const open = opts.length - c.adopt - c.defer - c.aside;
+    return `${c.adopt} adopted, ${c.defer} deferred, ${c.aside} set aside, ${open} still to decide.`;
+  }
+
+  /* ---------- evidence panel ---------- */
+  function renderPanel() {
+    const r = S.record;
+    const recItems = [];
+    for (const [key] of RECORD_SECTIONS) for (const it of [].concat(r[key] || []).filter(Boolean)) recItems.push(it);
+    const heard = speakersHeard();
+    const showIssues = S.i >= 1;
+    const brief = S.res.stage_1_ai_pre_meeting_brief.output;
+    let claimsHtml = "";
+    for (let si = 0; si < heard; si++) {
+      const sp = S.speakers[si];
+      claimsHtml += `<p class="ledger-role"><span class="role-tag ${roleCls(sp.role)}">${esc(sp.role)}</span></p><ul class="ledger">${sp.claims.map(c => `<li class="${roleCls(sp.role)}" data-ledger="${esc(c.id)}"><span class="lid">${esc(c.id.replace(/-CLAIM-/, "-"))}</span><span>${esc(c.statement)}</span></li>`).join("")}</ul>`;
+    }
+    $("#panel").innerHTML = `
+      <div class="panel-head"><h2>Evidence trail</h2><p>Select any ID on the page to see what it refers to.</p></div>
+      <section><h3>Patient record</h3><ul class="ledger">${recItems.map(it => `<li data-ledger="${esc(it.id)}"><span class="lid">${esc(it.id)}</span><span>${esc(it.text)}</span></li>`).join("")}</ul></section>
+      <section><h3>Issues in the brief</h3>${showIssues ? `<ul class="ledger">${brief.issues.map(x => `<li style="--rc:var(--ai)" data-ledger="${esc(x.id)}"><span class="lid">${esc(x.id)}</span><span>${esc(x.description)}</span></li>`).join("")}</ul>` : `<p class="empty">The brief is prepared in step 2.</p>`}</section>
+      <section><h3>Claims so far${heard ? ` <span class="hint">(${S.speakers.slice(0, heard).reduce((n, s) => n + s.claims.length, 0)})</span>` : ""}</h3>${heard ? claimsHtml : `<p class="empty">Specialists start presenting in step 4a.</p>`}</section>`;
+  }
+
+  /* ---------- track ---------- */
+  function renderTrack() {
+    const n = S.steps.length;
+    const pts = S.steps.map((s, k) => [((k + 0.5) / n) * 1000, s.lane === "ai" ? 30 : 70]);
+    $("#lineDone").setAttribute("points", pts.slice(0, S.i + 1).map(p => p.join(",")).join(" "));
+    $("#lineTodo").setAttribute("points", pts.slice(S.i).map(p => p.join(",")).join(" "));
+    $("#nodes").innerHTML = S.steps.map((s, k) => `
+      <li class="lane-${s.lane}" style="--x:${((k + 0.5) / n) * 100}%;--y:${s.lane === "ai" ? 30 : 70}%">
+        <button type="button" class="node${k < S.i ? " is-done" : ""}" data-step="${k}" ${k === S.i ? `aria-current="step"` : ""} aria-label="Step ${s.num}: ${esc(s.label)}">
+          ${esc(s.num)}<span class="node-label">${esc(s.label)}</span>
+        </button>
+      </li>`).join("");
+    const track = $(".track"), cur = $(".node[aria-current]");
+    if (cur && track.scrollWidth > track.clientWidth) {
+      const tr = track.getBoundingClientRect(), nr = cur.getBoundingClientRect();
+      track.scrollLeft += nr.left - tr.left - tr.width / 2 + nr.width / 2;
+    }
+  }
+
+  /* ---------- navigation ---------- */
+  function render(focus) {
+    const st = S.steps[S.i];
+    hidePop();
+    renderTrack();
+    const lane = st.lane === "ai" ? "lane-ai" : "lane-team";
+    const stage = $("#stage");
+    stage.className = `stage ${lane}`;
+    stage.innerHTML = `
+      <div class="stage-head ${st.speaker !== undefined ? roleCls(S.speakers[st.speaker].role) : ""}" style="${st.speaker !== undefined ? "border-left-color:var(--rc)" : ""}">
+        <p class="who">${esc(st.who)}</p>
+        <h2 tabindex="-1" id="stageTitle">${esc(st.title)}</h2>
+        <p class="what">${esc(st.what)}</p>
+      </div>
+      ${st.render()}`;
+    renderPanel();
+    const n = S.steps.length;
+    $("#where").innerHTML = `Step <strong>${esc(st.num)}</strong> of ${S.steps[n - 1].num} <span class="keys">(use ← and → keys)</span>`;
+    $("#prev").disabled = S.i === 0;
+    const next = S.steps[S.i + 1];
+    $("#next").innerHTML = next ? `<span class="long">Next: </span>${esc(next.label)} <span aria-hidden="true">→</span>` : `Start over`;
+    document.title = `${st.label}: Team Navigator demo`;
+    if (focus) {
+      const t = $("#stageTitle");
+      t.focus({ preventScroll: true });
+      const top = $(".track").getBoundingClientRect().top;
+      if (top < 0) $(".track").scrollIntoView({ block: "start" });
+    }
+  }
+  function go(k, focus = true) {
+    k = Math.max(0, Math.min(S.steps.length - 1, k));
+    if (k === S.i && document.body.dataset.ready) return;
+    S.i = k;
+    const key = S.steps[k].key;
+    if (location.hash.slice(1) !== key) history.pushState(null, "", `#${key}`);
+    render(focus);
+  }
+  function fromHash() {
+    const key = location.hash.slice(1);
+    const k = S.steps.findIndex(s => s.key === key);
+    S.i = k >= 0 ? k : 0;
+    render(false);
+  }
+
+  /* ---------- popover ---------- */
+  const pop = $("#pop");
+  let popAnchor = null;
+  function showPop(btn) {
+    const id = btn.dataset.ref;
+    const e = S.reg.get(id);
+    if (!e) return;
+    if (popAnchor === btn && !pop.hidden) { hidePop(); return; }
+    popAnchor = btn;
+    pop.className = `pop ${e.role ? roleCls(e.role) : ""}`;
+    pop.style.setProperty("--rc", e.role ? "" : (e.kind === "record" ? "var(--ink)" : "var(--ai)"));
+    $("#popId").textContent = id;
+    $("#popKind").textContent = e.label + (e.src ? `, ${e.src}` : "");
+    const t = $("#popText");
+    t.textContent = e.text;
+    t.className = `ptext${e.kind === "record" ? " serif" : ""}`;
+    pop.hidden = false;
+    const r = btn.getBoundingClientRect();
+    const w = pop.offsetWidth;
+    let left = r.left + window.scrollX;
+    left = Math.min(left, window.scrollX + document.documentElement.clientWidth - w - 12);
+    left = Math.max(window.scrollX + 12, left);
+    let top = r.bottom + window.scrollY + 8;
+    const h = pop.offsetHeight;
+    if (r.bottom + h + 90 > window.innerHeight && r.top - h - 8 > 0) top = r.top + window.scrollY - h - 8;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+    const li = document.querySelector(`[data-ledger="${CSS.escape(id)}"]`);
+    if (li) {
+      document.querySelectorAll(".ledger li.is-target").forEach(x => x.classList.remove("is-target"));
+      li.classList.add("is-target");
+      const panel = $("#panel");
+      if (getComputedStyle(panel).position === "sticky") {
+        const pr = panel.getBoundingClientRect(), lr = li.getBoundingClientRect();
+        if (lr.top < pr.top + 60 || lr.bottom > pr.bottom - 10) panel.scrollTop += lr.top - pr.top - pr.height / 3;
+      }
+      clearTimeout(li._t);
+      li._t = setTimeout(() => li.classList.remove("is-target"), 1800);
+    }
+  }
+  function hidePop(returnFocus) {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    if (returnFocus && popAnchor && document.contains(popAnchor)) popAnchor.focus();
+    popAnchor = null;
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", ev => {
+    const ref = ev.target.closest(".ref[data-ref]");
+    if (ref) { ev.stopPropagation(); showPop(ref); return; }
+    if (ev.target.closest(".pclose")) { hidePop(true); return; }
+    if (!ev.target.closest("#pop")) hidePop();
+    const node = ev.target.closest(".node[data-step]");
+    if (node) { go(+node.dataset.step); return; }
+    const ord = ev.target.closest("[data-order]");
+    if (ord) { S.order = ord.dataset.order; render(false); $(`[data-order="${S.order}"]`).focus(); }
+  });
+  document.addEventListener("change", ev => {
+    const inp = ev.target.closest("input[data-opt]");
+    if (inp) { S.decisions[inp.dataset.opt] = inp.value; $("#tally").textContent = tally(); }
+  });
+  $("#prev").addEventListener("click", () => go(S.i - 1));
+  $("#next").addEventListener("click", () => go(S.i + 1 < S.steps.length ? S.i + 1 : 0));
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "Escape") { hidePop(true); return; }
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    const tag = (ev.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (ev.key === "ArrowRight") { ev.preventDefault(); go(S.i + 1); }
+    if (ev.key === "ArrowLeft") { ev.preventDefault(); go(S.i - 1); }
+  });
+  window.addEventListener("popstate", fromHash);
+  window.addEventListener("resize", () => hidePop());
+
+  /* ---------- boot ---------- */
+  $("#links").innerHTML = LINKS.filter(l => l.url).map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(" &nbsp; ");
+
+  Promise.all([fetch(DATA.record), fetch(DATA.result)])
+    .then(rs => Promise.all(rs.map(r => { if (!r.ok) throw new Error(`${r.url} returned ${r.status}`); return r.json(); })))
+    .then(([record, res]) => {
+      S.record = record;
+      S.res = res;
+      S.speakers = res.stage_2_simulated_specialist_inputs.output;
+      S.present = new Set(S.speakers.map(s => s.role));
+      buildRegistry();
+      buildSteps();
+      fromHash();
+      document.body.dataset.ready = "1";
+    })
+    .catch(err => {
+      document.querySelector(".track").hidden = true;
+      document.querySelector(".layout").innerHTML = `
+        <div class="load-error" style="grid-column:1/-1">
+          <h2>The meeting data didn’t load</h2>
+          <p>This page reads <code>${esc(DATA.record)}</code> and <code>${esc(DATA.result)}</code> from the same folder. Browsers block that when the page is opened straight from disk.</p>
+          <p>To preview locally, run <code>python -m http.server</code> in this folder and open <code>http://localhost:8000</code>. On GitHub Pages it works as is.</p>
+          <p class="hint">Details: ${esc(err.message)}</p>
+        </div>`;
+      document.querySelector(".navbar").hidden = true;
+    });
+})();
+</script>
+</body>
+</html>

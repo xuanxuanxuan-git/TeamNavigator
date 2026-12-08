@@ -49,8 +49,8 @@ Using Azure OpenAI, it runs the full pipeline:
 
 ```text
 .
-├── appendix_sample_case_demo.json -> docs/data/appendix_sample_case_demo.json
-├── team_navigator_result.json -> docs/data/team_navigator_result.json
+├── sample_case_demo_input.json -> docs/data/sample_case_demo_input.json
+├── team_navigator_result.json  -> docs/data/team_navigator_result.json
 ├── team_navigator_template.py           # Team Navigator pipeline and prompts
 ├── RUN_PROMPT_DEMO.md                   # Detailed run instructions
 └── prompt_demo_environment.yml          # Conda environment
@@ -102,7 +102,7 @@ The file structure is as follows:
 .
 └── docs
     ├── data
-    │   ├── appendix_sample_case_demo.json  # Synthetic patient record (input)
+    │   ├── sample_case_demo_input.json     # Synthetic patient record (input)
     │   └── team_navigator_result.json      # Pipeline output (brief, discussion, options map)
     └── index.html                          # One-file app (HTML, CSS and JS)
 ```

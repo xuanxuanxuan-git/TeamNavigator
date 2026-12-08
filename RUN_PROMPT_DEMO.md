@@ -20,16 +20,16 @@ export AZURE_OPENAI_DEPLOYMENT="YOUR-DEPLOYMENT-NAME"
 ## 3. Validate the sample without making API requests
 
 ```bash
-python appendix_team_navigator_template.py \
-  appendix_sample_case_demo.json \
+python team_navigator_template.py \
+  sample_case_demo_input.json \
   --validate-case-only
 ```
 
 ## 4. Run the complete demonstration
 
 ```bash
-python appendix_team_navigator_template.py \
-  appendix_sample_case_demo.json \
+python team_navigator_template.py \
+  sample_case_demo_input.json \
   --output team_navigator_result.json
 ```
 
@@ -44,8 +44,8 @@ The result clearly separates:
 To use fewer agents during development, pass roles in speaking order:
 
 ```bash
-python appendix_team_navigator_template.py \
-  appendix_sample_case_demo.json \
+python team_navigator_template.py \
+  sample_case_demo_input.json \
   --roles Radiologist Pathologist "Colorectal surgeon" \
   --output team_navigator_short_result.json
 ```

@@ -36,7 +36,7 @@ back to the evidence it rests on.
 
 The data shown in the demo was generated with the prompt-based prototype
 described in the paper and implemented in
-`appendix_team_navigator_template.py`.
+`team_navigator_template.py`.
 Using Azure OpenAI, it runs the full pipeline:
 
 1. Team Navigator writes a pre-meeting case brief from the patient record;
@@ -51,7 +51,7 @@ Using Azure OpenAI, it runs the full pipeline:
 .
 ├── appendix_sample_case_demo.json -> docs/data/appendix_sample_case_demo.json
 ├── team_navigator_result.json -> docs/data/team_navigator_result.json
-├── appendix_team_navigator_template.py  # Team Navigator pipeline and prompts
+├── team_navigator_template.py           # Team Navigator pipeline and prompts
 ├── RUN_PROMPT_DEMO.md                   # Detailed run instructions
 └── prompt_demo_environment.yml          # Conda environment
 ```
@@ -75,12 +75,12 @@ Then validate the input case, which makes no API requests, and run
 the pipeline:
 
 ```sh
-python appendix_team_navigator_template.py \
-  appendix_sample_case_demo.json \
+python team_navigator_template.py \
+  sample_case_demo_input.json \
   --validate-case-only
 
-python appendix_team_navigator_template.py \
-  appendix_sample_case_demo.json \
+python team_navigator_template.py \
+  sample_case_demo_input.json \
   --restart
 ```
 

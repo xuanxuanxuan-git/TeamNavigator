@@ -2,8 +2,10 @@ cff-version: 1.2.0
 message: "If you refer to Team Navigator, please cite the paper as below."
 type: software
 title: "Team Navigator: Interactive demo"
-abstract: >-
-  An online demo of the Team Navigator's worked example.
+version: "0.2"
+license: MIT
+repository-code: "https://github.com/xuanxuanxuan-git/TeamNavigator"
+url: "https://xuanxuanxuan-git.github.io/TeamNavigator/"
 authors:
   - given-names: Yueqing
     family-names: Xuan
@@ -13,13 +15,8 @@ authors:
     family-names: Sokol
     email: kacper.sokol@usi.ch
     affiliation: USI Lugano
-  - given-names: Danula
-    family-names: Hettiachchi
-    email: danula.hettiachchi@rmit.edu.au
-    affiliation: RMIT University
-license: MIT
-repository-code: "https://github.com/xuanxuanxuan-git/TeamNavigator"
-url: "https://xuanxuanxuan-git.github.io/TeamNavigator/"
+abstract: >-
+  An online demo of the Team Navigator's worked example.
 preferred-citation:
   type: article
   title: "Team Navigator: An LLM-powered Facilitator for Group Deliberation in Multidisciplinary Team Meetings"
@@ -33,6 +30,8 @@ preferred-citation:
     - given-names: Danula
       family-names: Hettiachchi
       affiliation: RMIT University
-  year: 2026
-  # journal: "Venue name"
-  # doi: "10.xxxx/xxxxx"
+  journal: "IUI Workshop on Human-Centered and Responsible LLMs for Agency-Preserving Intelligent User Interfaces (HUMANE-LLM)"
+  start: 1
+  start: 9
+  year: 2027
+  doi: "10.48550/arXiv.2612.12369"

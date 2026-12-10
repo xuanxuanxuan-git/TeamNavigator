@@ -84,7 +84,16 @@ ul, ol { margin: 0; padding: 0; }
   letter-spacing: -0.01em;
 }
 .masthead .lede { margin-top: 12px; max-width: 64ch; font-size: 1.125rem; color: var(--muted); }
-.masthead .notes { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.9375rem; color: var(--muted); }
+.masthead .notes {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.masthead .notes p { margin: 0; }
+.masthead .notes p:empty { display: none; }
 .masthead .notes strong { color: var(--ink); font-weight: 700; }
 
 /* Swimlane stepper */
@@ -363,9 +372,9 @@ footer.colophon p { max-width: 80ch; }
   <h1>Team Navigator</h1>
   <p class="lede">Step through a simulated multidisciplinary team meeting and see how an LLM facilitator prepares the case, follows the discussion and organises the options, while the decision stays with the clinicians.</p>
   <div class="notes">
-    <span><strong>Synthetic case.</strong> No real patient information.</span>
-    <span><strong>Simulated specialists.</strong> Each clinician is a separately prompted LLM agent, not clinical advice.</span>
-    <span id="links"></span>
+    <p><strong>Synthetic case.</strong> No real patient information.</p>
+    <p><strong>Simulated specialists.</strong> Each clinician is a separately prompted LLM agent, not clinical advice.</p>
+    <p id="links"></p>
   </div>
 </header>
 
@@ -414,9 +423,8 @@ footer.colophon p { max-width: 80ch; }
   "use strict";
 
   /* Optional links shown in the header. Leave a URL empty to hide it. */
-  /* TODO: paper and repo URL */
   const LINKS = [
-    { label: "Read the paper", url: "" },
+    { label: "Read the paper", url: "https://doi.org/10.48550/arXiv.2612.12369" },
     { label: "Source code on GitHub", url: "https://github.com/xuanxuanxuan-git/TeamNavigator" }
   ];
   const DATA = {

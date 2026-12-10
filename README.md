@@ -1,6 +1,6 @@
 # Team Navigator
 
-<!-- [![arXiv][arxiv-shield]][arxiv] -->
+[![arXiv][arxiv-shield]][arxiv]
 [![Website][website-shield]][website]
 
 An interactive companion to the
@@ -9,7 +9,10 @@ An interactive companion to the
 > An LLM-powered Facilitator for Group Deliberation
 > in Multidisciplinary Team Meetings
 
-research paper by Yueqing Xuan, Kacper Sokol and Danula Hettiachchi.
+research paper by Yueqing Xuan, Kacper Sokol and Danula Hettiachchi,
+published in the *Workshop on Human-Centered and Responsible LLMs for
+Agency-Preserving Intelligent User Interfaces (HUMANE-LLM)* co-located with
+the 2027 ACM Conference on Intelligent User Interfaces (ACM IUI).
 
 Team meetings in high-stakes settings such as clinical care are often
 undermined by time pressure, social dynamics and inadequate preparation.
@@ -131,22 +134,19 @@ open http://localhost:8000
 Please cite the following paper when referring to Team Navigator:
 
 ```bibtex
-@article{xuan2026team,
+@article{xuan2027team,
   title={Team {Navigator}: {An} {LLM}-powered facilitator for group
          deliberation in multidisciplinary team meetings},
   author={Xuan, Yueqing and Sokol, Kacper and Hettiachchi, Danula},
-  year={2026},
+  journal={IUI Workshop on Human-Centered and Responsible LLMs for
+           Agency-Preserving Intelligent User Interfaces (HUMANE-LLM)},
+  pages={1--9},
+  year={2027},
+  doi={10.48550/arXiv.2612.12369}
 }
 ```
-<!--
-  journal={arXiv Preprint},
-  pages={1--9},
-  eprint={XXXX.XXXXX},
-  archivePrefix={arXiv},
-  doi={10.48550/arXiv.XXXX.XXXXX}
 
-[arxiv]: https://arxiv.org/abs/XXXX.XXXXX
-[arxiv-shield]: https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b.svg
--->
+[arxiv]: https://doi.org/10.48550/arXiv.2612.12369
+[arxiv-shield]: https://img.shields.io/badge/arXiv-2612.12369-b31b1b.svg
 [website-shield]: https://img.shields.io/badge/website-Team%20Navigator-3a4fa0.svg
 [website]: https://xuanxuanxuan-git.github.io/TeamNavigator/
